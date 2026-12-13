@@ -1,0 +1,23 @@
+rules_version = '2';
+// Regras de segurança do Controle Financeiro
+// - Só entra quem estiver na lista de e-mails liberados E tiver confirmado o e-mail.
+// - Cada pessoa só lê e grava os próprios dados (pasta users/<id da pessoa>).
+// Para liberar alguém novo: acrescente o e-mail na lista abaixo (sempre em minúsculas) e clique em "Publicar".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function liberado() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'SEU_EMAIL@gmail.com',
+          'EMAIL_PESSOA_2@gmail.com',
+          'EMAIL_PESSOA_3@gmail.com'
+        ];
+    }
+
+    match /users/{uid}/{documento=**} {
+      allow read, write: if liberado() && request.auth.uid == uid;
+    }
+  }
+}
