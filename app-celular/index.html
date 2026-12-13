@@ -521,9 +521,11 @@ $('#fDiv').onsubmit = e=>{
 };
 
 /* ==================== Cálculos: investimentos ==================== */
+// mesma data: vendas antes das compras (ex.: ajustes de venda e recompra no mesmo dia)
+const ordemOps = (a,b) => a.data.localeCompare(b.data) || ((a.tipo==='venda'?0:1)-(b.tipo==='venda'?0:1)) || String(a.id).localeCompare(String(b.id));
 function carteira(){
   const pos = {};
-  [...db.operacoes].sort((a,b)=>a.data.localeCompare(b.data)).forEach(o=>{
+  [...db.operacoes].sort(ordemOps).forEach(o=>{
     const p = pos[o.ticker] || (pos[o.ticker] = {ticker:o.ticker, classe:o.classe, sub:o.sub, qtd:0, custo:0});
     p.classe=o.classe; p.sub=o.sub;
     if(o.tipo==='compra'){ p.qtd += o.qtd; p.custo += o.qtd*o.preco; }
@@ -538,7 +540,7 @@ function divsPorMes(g){ const r={}; db.dividendos.filter(d=>!g||grupoTicker(d.ti
 function investidoAcumulado(meses, g){ // custo da carteira no fim de cada mês (considera preço médio nas vendas)
   return meses.map(m=>{
     const pos={};
-    [...db.operacoes].filter(o=>ym(o.data)<=m && (!g||grupoClasse(o.classe)===g)).sort((a,b)=>a.data.localeCompare(b.data)).forEach(o=>{
+    [...db.operacoes].filter(o=>ym(o.data)<=m && (!g||grupoClasse(o.classe)===g)).sort(ordemOps).forEach(o=>{
       const p = pos[o.ticker] || (pos[o.ticker]={qtd:0,custo:0});
       if(o.tipo==='compra'){ p.qtd+=o.qtd; p.custo+=o.qtd*o.preco; } else { const pm=p.qtd?p.custo/p.qtd:0; p.qtd-=o.qtd; p.custo-=pm*o.qtd; if(p.qtd<1e-9){p.qtd=0;p.custo=0;} }
     });
@@ -714,7 +716,7 @@ function renderInvest(){
   const porMes={}; db.operacoes.forEach(o=>(porMes[ym(o.data)] ||= []).push(o));
   const ks=Object.keys(porMes).sort().reverse();
   $('#mesesInv').innerHTML = ks.length ? ks.map((k,idx)=>{
-    const ops=porMes[k].sort((a,b)=>a.data.localeCompare(b.data));
+    const ops=porMes[k].sort(ordemOps);
     const liq = gg => ops.filter(o=>grupoClasse(o.classe)===gg).reduce((s,o)=>s+(o.tipo==='compra'?1:-1)*o.qtd*o.preco,0);
     const tem = gg => ops.some(o=>grupoClasse(o.classe)===gg);
     const temBR=tem('BR'), temUS=tem('EXT'), temCR=tem('CRIPTO');

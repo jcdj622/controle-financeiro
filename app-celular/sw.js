@@ -1,6 +1,6 @@
 // Controle Financeiro — service worker: deixa o app abrir rápido e funcionar sem internet.
 // Sempre que publicar uma versão nova do app, aumente o número abaixo.
-const VERSAO = 'cf-v1';
+const VERSAO = 'cf-v2';
 const ARQUIVOS = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
